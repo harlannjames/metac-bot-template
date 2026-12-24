@@ -1,0 +1,49 @@
+name: Practice (posts nothing)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17,37,57 * * * *" # look for new questions
+    - cron: "43 13 * * *" # score settled ones, once a day
+
+# One run at a time, so a question is never answered twice.
+concurrency:
+  group: forecasting
+  cancel-in-progress: false
+  queue: max # otherwise a waiting run is cancelled by the next one
+
+permissions:
+  contents: write # to save the ledger folder
+
+jobs:
+  practice_job:
+    # Off until the repository variable PRACTICE is set to on.
+    if: vars.PRACTICE == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          version: "0.13.1"
+      - run: uv sync --locked
+      - name: Practice
+        run: uv run python practice.py ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '43 13 * * *') && '--score' || '' }}
+        env:
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CREDIT_RESET_DAY: ${{ vars.CREDIT_RESET_DAY }}
+      # Holds costs, encrypted forecasts, and results of settled questions.
+      - name: Save the ledger folder
+        if: always()
+        run: |
+          git add ledger 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update practice ledger"
+          git pull --rebase
+          git push
