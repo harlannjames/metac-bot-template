@@ -13,6 +13,7 @@ dependencies = [
     "openai>=2.0.0,<3",
     "python-dotenv>=1.0.1,<2",
     "forecasting-tools>=0.2.90,<0.4.0",
+    "anthropic>=1.0,<2",
 ]
 
 [dependency-groups]
@@ -22,8 +23,13 @@ integrations = [
 ]
 dev = [
     "ipykernel>=6.29.5,<7",
+    "pytest>=9.2.0",
 ]
 
 [tool.uv]
 exclude-newer = "7 days"
 exclude-newer-package = { forecasting-tools = false }
+
+[tool.pytest.ini_options]
+pythonpath = [".", "tests"]
+testpaths = ["tests"]

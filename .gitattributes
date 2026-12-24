@@ -1,0 +1,2 @@
+# Two runs that both add lines to the ledger keep each other's lines.
+ledger/spend.csv merge=union
