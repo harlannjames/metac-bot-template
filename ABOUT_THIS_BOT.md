@@ -19,5 +19,10 @@ stops at $97. MiniBench gets at most $20 of that. The main season uses the cheap
 spending runs well ahead of the calendar, and from $85. `ledger/spend.csv` holds the costs and
 outcomes, never a forecast.
 
+**Practice mode** (`practice.py`) runs the same bot on open MiniBench questions and posts nothing.
+Forecasts are saved encrypted until their question settles, then scored in
+`ledger/practice_results.csv`. It has its own $20 monthly limit inside the $97. It only runs while
+the repository variable `PRACTICE` is `on`.
+
 **Files:** `claude_bot.py` is the bot, `number_curve.py` draws number forecasts, `budget.py` tracks spending, `tests/` runs offline and free
 (`uv run pytest tests`). `main.py` is the unchanged Metaculus template, which the bot builds on.
